@@ -1,27 +1,36 @@
+"""Azure Cosmos DB persistence helpers."""
+
 import os
 import uuid
-from datetime import datetime, UTC
+from datetime import UTC, datetime
+from typing import Any
 
-from dotenv import load_dotenv
 from azure.cosmos import CosmosClient
+from dotenv import load_dotenv
 
 load_dotenv()
 
-client = CosmosClient(
-    os.getenv("COSMOS_ENDPOINT"),
-    credential=os.getenv("COSMOS_KEY"),
-)
 
-database = client.get_database_client(
-    os.getenv("COSMOS_DATABASE_NAME")
-)
-
-container = database.get_container_client(
-    os.getenv("COSMOS_CONTAINER_NAME")
-)
+def _required_setting(name: str) -> str:
+    """Return a required environment variable or raise a clear error."""
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
 
 
-def save_ticket(ticket: dict):
+def save_ticket(ticket: dict[str, Any]) -> dict[str, Any]:
+    """Create and persist a ticket document, then return it."""
+    client = CosmosClient(
+        _required_setting("COSMOS_ENDPOINT"),
+        credential=_required_setting("COSMOS_KEY"),
+    )
+    database = client.get_database_client(
+        _required_setting("COSMOS_DATABASE_NAME")
+    )
+    container = database.get_container_client(
+        _required_setting("COSMOS_CONTAINER_NAME")
+    )
 
     document = {
         "id": str(uuid.uuid4()),
@@ -30,5 +39,4 @@ def save_ticket(ticket: dict):
     }
 
     container.create_item(document)
-
     return document

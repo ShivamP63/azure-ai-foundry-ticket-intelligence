@@ -2,11 +2,20 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
 .venv/
 venv/
 
-# Environment variables
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Logs
+*.log
 
 # IDE
 .vscode/
@@ -15,6 +24,3 @@ venv/
 # Operating system
 .DS_Store
 Thumbs.db
-
-# Logs
-*.log
